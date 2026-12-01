@@ -1,14 +1,26 @@
 {
  "codes": [
   {
+   "code": "BLEACH",
+   "firstSeen": "2026-12-01",
+   "lastSeen": "2026-12-01",
+   "sources": [
+    {
+     "name": "Dexerto",
+     "url": "https://dexerto.com/escape-from-tarkov/all-escape-from-tarkov-promo-codes-and-discounts-1752105",
+     "date": "2026-12-01"
+    }
+   ]
+  },
+  {
    "code": "EMBRACEPAIN",
    "firstSeen": "2026-11-06",
-   "lastSeen": "2026-11-30",
+   "lastSeen": "2026-12-01",
    "sources": [
     {
      "name": "Insider Gaming",
      "url": "https://insider-gaming.com/all-escape-from-tarkov-codes-rewards/",
-     "date": "2026-11-30"
+     "date": "2026-12-01"
     },
     {
      "name": "Added by hand",
@@ -21,12 +33,12 @@
   {
    "code": "PLAYYOURWAY",
    "firstSeen": "2026-11-06",
-   "lastSeen": "2026-11-30",
+   "lastSeen": "2026-12-01",
    "sources": [
     {
      "name": "Insider Gaming",
      "url": "https://insider-gaming.com/all-escape-from-tarkov-codes-rewards/",
-     "date": "2026-11-30"
+     "date": "2026-12-01"
     },
     {
      "name": "Added by hand",
@@ -39,7 +51,7 @@
   {
    "code": "TARKOVHALLOWEEN",
    "firstSeen": "2026-11-05",
-   "lastSeen": "2026-11-30",
+   "lastSeen": "2026-12-01",
    "note": "Halloween event code (added by hand)",
    "sources": [
     {
@@ -50,12 +62,12 @@
     {
      "name": "Dexerto",
      "url": "https://dexerto.com/escape-from-tarkov/all-escape-from-tarkov-promo-codes-and-discounts-1752105",
-     "date": "2026-11-30"
+     "date": "2026-12-01"
     },
     {
      "name": "Insider Gaming",
      "url": "https://insider-gaming.com/all-escape-from-tarkov-codes-rewards/",
-     "date": "2026-11-30"
+     "date": "2026-12-01"
     },
     {
      "name": "Steam guide: Promo Codes",
@@ -67,12 +79,12 @@
   {
    "code": "UNDEADTARKOV",
    "firstSeen": "2026-10-30",
-   "lastSeen": "2026-11-30",
+   "lastSeen": "2026-12-01",
    "sources": [
     {
      "name": "Insider Gaming",
      "url": "https://insider-gaming.com/all-escape-from-tarkov-codes-rewards/",
-     "date": "2026-11-30"
+     "date": "2026-12-01"
     },
     {
      "name": "Steam guide: Promo Codes",
@@ -159,6 +171,6 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-11-30T21:25:13.048Z",
+ "updated": "2026-12-01T10:52:39.081Z",
  "note": "Codes are reported by players and sites, not tested. Add a code by hand under \"manual\" ({ \"code\":\"X\", \"date\":\"YYYY-MM-DD\", \"note\":\"...\" }); put a wrong one under \"dismissed\"."
 }
