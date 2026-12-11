@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-11T00:08:48.381Z",
+ "updated": "2026-12-11T15:00:20.545Z",
  "app": 3932890,
  "items": [
+  {
+   "id": "1851729137119286",
+   "title": "Escape from Tarkov x Gray Zone Warfare bundle!",
+   "date": "2026-12-11",
+   "ts": 1796994205000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1851729137119286",
+   "img": "https://clan.fastly.steamstatic.com/images/45781996/1a753557ea1a63b6bca00d0edd156858de865ee6.png",
+   "summary": "We are launching a series of bundles featuring games where the stakes are high and victory requires a calculated approach…",
+   "tag": "Sale"
+  },
   {
    "id": "1850460852980892",
    "title": "2026 Steam Awards nomination!",
@@ -111,16 +121,6 @@
    "img": "https://clan.fastly.steamstatic.com/images/45781996/6c18c28398075e061650e519806aa1f6e5e95505.jpg",
    "summary": "EXFIL Brothers Program Added the EXFIL Brothers Program to the game…",
    "tag": "Patch notes"
-  },
-  {
-   "id": "1845383656382993",
-   "title": "Steam Autumn Sale discounts!",
-   "date": "2026-10-01",
-   "ts": 1790874601000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1845383656382993",
-   "img": "",
-   "summary": "The Autumn Sale has begun! This is a great opportunity to get Escape from Tarkov at a special price or upgrade your current edition! The following discounts are…",
-   "tag": "Sale"
   }
  ]
 }
