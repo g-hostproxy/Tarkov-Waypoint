@@ -9,14 +9,14 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-11T15:00:19.550Z",
+ "updated": "2026-12-12T07:42:24.921Z",
  "note": "News headlines about Tarkov Twitch drops; dates are the day each was published, not the drop dates. Put a wrong one's id under \"dismissed\".",
  "campaigns": [
   {
    "title": "Winter Twitch Drops",
    "start": 1796994205000,
    "end": 1797598800000,
-   "url": "https://steamstore-a.akamaihd.net/news/externalpost/steam_community_announcements/1851729137119286",
+   "url": "https://x.com/tarkov",
    "source": "Battlestate on Steam"
   },
   {
