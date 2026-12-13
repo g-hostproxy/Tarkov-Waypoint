@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "id": "53oy7t",
+   "title": "Escape from Tarkov Hold the Point Event Runs December 11 to 18 With Twitch Drops",
+   "source": "Happy Gamer",
+   "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOSklTdlU2UDRoR3VucS1rRmYxcmJrN1NGbGhSS3RidmJLLVV4bk1kN3p5MHdsMjI3QkdjRWtQZ1ZHcjZId1ppY0l1THd2V2ZYcTU4V1BFWHljbUg3UzZXUnFDOUlaa2FrZlRCRFhDZ0hnc3daWU5ZeGR2TkVmZm1ta0JYMA?oc=5",
+   "date": "2026-12-12"
+  },
+  {
    "id": "em0cv3",
    "title": "Tarkov Golden Coin 2 Twitch Drops Are Live as Day One Raids Begin",
    "source": "Happy Gamer",
@@ -9,7 +16,7 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-12T07:42:24.921Z",
+ "updated": "2026-12-13T00:04:59.696Z",
  "note": "News headlines about Tarkov Twitch drops; dates are the day each was published, not the drop dates. Put a wrong one's id under \"dismissed\".",
  "campaigns": [
   {
