@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-17T14:24:06.625Z",
+ "updated": "2026-12-17T19:44:46.061Z",
  "app": 3932890,
  "items": [
+  {
+   "id": "1852363463732421",
+   "title": "Christmas discounts!",
+   "date": "2026-12-17",
+   "ts": 1797530867000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1852363463732421",
+   "img": "",
+   "summary": "Winter Sale has begun, and UNTAR Control season is getting closer! To celebrate, Escape from Tarkov editions are up to 25% off - a great opportunity to prepare for the…",
+   "tag": "Sale"
+  },
   {
    "id": "1851729137119286",
    "title": "Escape from Tarkov x Gray Zone Warfare bundle!",
@@ -111,16 +121,6 @@
    "img": "https://clan.fastly.steamstatic.com/images/45781996/7b90cf66b55f9bf751f2f071b641dfa703ba424e.jpg",
    "summary": "What is it like to set foot in Tarkov for the first time with an experienced veteran by your side? From October 9 to 14, starting at 8:00 AM BST / 3:00 AM EDT , watch…",
    "tag": "Twitch drops"
-  },
-  {
-   "id": "1845383656396722",
-   "title": "Patch 1.2.0.0",
-   "date": "2026-10-06",
-   "ts": 1791298665000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1845383656396722",
-   "img": "https://clan.fastly.steamstatic.com/images/45781996/6c18c28398075e061650e519806aa1f6e5e95505.jpg",
-   "summary": "EXFIL Brothers Program Added the EXFIL Brothers Program to the game…",
-   "tag": "Patch notes"
   }
  ]
 }
