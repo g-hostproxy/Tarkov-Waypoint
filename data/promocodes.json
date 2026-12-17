@@ -490,18 +490,6 @@
    ]
   },
   {
-   "code": "READ80LV",
-   "firstSeen": "2026-11-17",
-   "lastSeen": "2026-11-17",
-   "sources": [
-    {
-     "name": "Steam guide: Promo Codes",
-     "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3777016811",
-     "date": "2026-11-17"
-    }
-   ]
-  },
-  {
    "code": "1YEAROFESCAPING",
    "firstSeen": "2026-11-15",
    "lastSeen": "2026-11-15",
@@ -567,6 +555,6 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-17T07:16:44.753Z",
+ "updated": "2026-12-17T14:24:02.545Z",
  "note": "Codes are reported by players and sites, not tested. Add a code by hand under \"manual\" ({ \"code\":\"X\", \"date\":\"YYYY-MM-DD\", \"note\":\"...\" }); put a wrong one under \"dismissed\"."
 }
