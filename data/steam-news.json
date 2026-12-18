@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-18T11:23:10.937Z",
+ "updated": "2026-12-18T17:43:14.782Z",
  "app": 3932890,
  "items": [
+  {
+   "id": "1852363463737064",
+   "title": "Escape from Tarkov & Broken Arrow bundle!",
+   "date": "2026-12-18",
+   "ts": 1797599173000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1852363463737064",
+   "img": "https://clan.fastly.steamstatic.com/images/45781996/1eca07fb6a845fd51aa1641d117895f83d87f098.png",
+   "summary": "We’re continuing our series of bundles featuring games where cold calculation and adaptability are the keys to victory…",
+   "tag": "Sale"
+  },
   {
    "id": "1852363463732421",
    "title": "Christmas discounts!",
@@ -111,16 +121,6 @@
    "img": "",
    "summary": "A new in-game survey is now available, focused on the Leagues system…",
    "tag": "Survey"
-  },
-  {
-   "id": "1846018067930803",
-   "title": "Watch EXFIL Brothers and get Twitch Drops!",
-   "date": "2026-10-08",
-   "ts": 1791480207000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1846018067930803",
-   "img": "https://clan.fastly.steamstatic.com/images/45781996/7b90cf66b55f9bf751f2f071b641dfa703ba424e.jpg",
-   "summary": "What is it like to set foot in Tarkov for the first time with an experienced veteran by your side? From October 9 to 14, starting at 8:00 AM BST / 3:00 AM EDT , watch…",
-   "tag": "Twitch drops"
   }
  ]
 }
