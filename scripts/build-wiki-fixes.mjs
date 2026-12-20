@@ -86,6 +86,39 @@ export function analyse(task, wt) {
   return Object.keys(fix).length ? { fix, why } : null;
 }
 
+/* How much of a quest's objectives the wiki page still says (0..1). Used to tell a retired quest from its replacement when the game data keeps both under one name
+   (e.g. "The Huntsman Path - Administrator" on Reserve, replaced by a Lighthouse version): the old one's objectives no longer appear on the wiki page. */
+export function wikiScore(task, wt) {
+  const w = wikiInfo(wt), objs = (task.objectives || []).filter(o => o.description);
+  if (!objs.length || !w.lines.length) return null;
+  let hit = 0;
+  for (const o of objs) {
+    let best = 0;
+    for (const l of w.lines) {
+      const dm = mapsIn(o.description), wm = mapsIn(l);
+      if (dm.length && wm.length && !dm.some(m => wm.includes(m))) continue;     // a different map is a different objective
+      best = Math.max(best, sim(o.description, l));
+    }
+    if (best >= 0.5) hit++;
+  }
+  return hit / objs.length;
+}
+/* ids to hide: among same-named quests of the same level, one that the wiki page no longer describes while another still matches it well */
+export function retiredIn(group, wt) {
+  if (group.length < 2) return [];
+  const out = [], byLevel = new Map();
+  for (const t of group) (byLevel.get(t.minPlayerLevel) || byLevel.set(t.minPlayerLevel, []).get(t.minPlayerLevel)).push(t);
+  for (const same of byLevel.values()) {
+    if (same.length < 2) continue;
+    const sc = same.map(t => [t, wikiScore(t, wt)]);
+    if (sc.some(([, v]) => v == null)) continue;
+    const top = Math.max(...sc.map(([, v]) => v));
+    if (top < 0.99) continue;
+    for (const [t, v] of sc) if (v <= 0.25) out.push(t);
+  }
+  return out;
+}
+
 async function api(params) {
   const res = await fetch(`${BASE}/api.php?${new URLSearchParams({ format: 'json', formatversion: '2', ...params })}`, { headers: UA, signal: AbortSignal.timeout(60000) });
   const text = await res.text();
@@ -102,7 +135,7 @@ async function main() {
   }
   const byTitle = new Map();
   for (const t of tasks.values()) { const ti = titleOf(t); if (ti) (byTitle.get(ti) || byTitle.set(ti, []).get(ti)).push(t); }
-  const titles = [...byTitle.keys()], fixes = {}, notes = [];
+  const titles = [...byTitle.keys()], fixes = {}, notes = [], retired = {};
   let seen = 0;
   for (let i = 0; i < titles.length; i += 40) {
     const batch = titles.slice(i, i + 40);
@@ -115,7 +148,9 @@ async function main() {
     for (const ti of batch) {
       let fin = ti; for (let k = 0; k < 3 && back[fin]; k++) fin = back[fin];
       const wt = pages.get(fin)?.revisions?.[0]?.slots?.main?.content; if (!wt) continue; seen++;
+      for (const t of retiredIn(byTitle.get(ti), wt)) { retired[t.id] = t.name + (t.map ? ' (' + t.map.normalizedName + ')' : ''); notes.push('RETIRED ' + retired[t.id] + ': the wiki no longer describes it'); }
       for (const t of byTitle.get(ti)) {
+        if (retired[t.id]) continue;
         const r = analyse(t, wt); if (!r) continue;
         fixes[t.id] = Object.assign(fixes[t.id] || {}, r.fix, r.fix.objectives ? { objectives: Object.assign({}, fixes[t.id]?.objectives, r.fix.objectives) } : {});
         notes.push(t.name + ': ' + r.why.join(' | '));
@@ -126,9 +161,9 @@ async function main() {
   notes.forEach(n => console.log('  FIX ' + n.slice(0, 400)));
   if (seen < titles.length * 0.6) throw new Error(`only ${seen} of ${titles.length} wiki pages came back, so nothing was changed`);
   if (Object.keys(fixes).length > MAX_FIXES) throw new Error(`${Object.keys(fixes).length} quests differ, which is more than ${MAX_FIXES}: not writing, look at the list above`);
-  const next = JSON.stringify(fixes);
-  if (existsSync(OUT)) { try { if (JSON.stringify(JSON.parse(readFileSync(OUT, 'utf8')).fixes) === next) { console.log('No change.'); return; } } catch {} }
-  writeFileSync(OUT, JSON.stringify({ t: Date.now(), n: Object.keys(fixes).length, fixes }) + '\n');
+  const next = JSON.stringify({ fixes, retired });
+  if (existsSync(OUT)) { try { const o = JSON.parse(readFileSync(OUT, 'utf8')); if (JSON.stringify({ fixes: o.fixes, retired: o.retired || {} }) === next) { console.log('No change.'); return; } } catch {} }
+  writeFileSync(OUT, JSON.stringify({ t: Date.now(), n: Object.keys(fixes).length, fixes, retired }) + '\n');
   console.log(`Wrote ${OUT}`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch(e => { console.error('Could not build wiki fixes: ' + e.message); process.exit(1); });

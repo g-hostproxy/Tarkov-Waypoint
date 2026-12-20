@@ -3616,7 +3616,9 @@ async function loadTasks(force){
   try{
     if(location.protocol !== 'file:'){
       const r = await fetch('data/wiki-fixes.json?h=' + Math.floor(Date.now() / 36e5), { cache:'no-cache' });
-      const fx = r.ok ? (await r.json()).fixes || {} : {};
+      const wj = r.ok ? await r.json() : {}, fx = wj.fixes || {}, gone = wj.retired || {};
+      /* quests the game data still lists next to their replacement (same name) but the wiki no longer describes: hidden, so the current one is the only one shown */
+      if(Object.keys(gone).length){ const keep = data.tasks.filter(t => !gone[t.id]); if(keep.length > data.tasks.length * 0.9) data = Object.assign({}, data, { tasks: keep }); }
       if(Object.keys(fx).length) data = Object.assign({}, data, { tasks: data.tasks.map(t => {
         const f = fx[t.id]; if(!f) return t;
         const o = f.objectives || {};
@@ -17231,6 +17233,7 @@ document.addEventListener('click', e => {
 const CHANGELOG = [
   { d:'2026-11-08', items:[
       ['new','Key stops: tap the door photo to see it big, with Prev / Next through the key\'s other photos'],
+      ['fix','The Huntsman Path - Administrator is now shown on Lighthouse (the old Reserve version the game data still lists is hidden). Old duplicates like this are now cleared automatically'],
       ['fix','Quests now follow the wiki when it changes before the game data does (Job for a Patriot is now 10 PMCs on Streets, Shoreline or Ground Zero). Checked every hour, for every quest'],
       ['new','Tarkov updates menu: the latest Battlestate announcements from Steam, with pictures, plus an All Steam news window'],
       ['fix','Pre-raid check now tells you to bring the Wi-Fi cameras for wiki-only quests like Scope the Clearing (3) and Make Amends - Security (4)'],
