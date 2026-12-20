@@ -148,6 +148,7 @@ async function main() {
     for (const ti of batch) {
       let fin = ti; for (let k = 0; k < 3 && back[fin]; k++) fin = back[fin];
       const wt = pages.get(fin)?.revisions?.[0]?.slots?.main?.content; if (!wt) continue; seen++;
+      if (byTitle.get(ti).length > 1) console.log('  GROUP ' + ti + ': ' + byTitle.get(ti).map(t => (t.map?.normalizedName || '-') + ' L' + t.minPlayerLevel + ' score=' + wikiScore(t, wt)).join(' | ') + ' | wiki lines=' + JSON.stringify(wikiInfo(wt).lines).slice(0, 300));
       for (const t of retiredIn(byTitle.get(ti), wt)) { retired[t.id] = t.name + (t.map ? ' (' + t.map.normalizedName + ')' : ''); notes.push('RETIRED ' + retired[t.id] + ': the wiki no longer describes it'); }
       for (const t of byTitle.get(ti)) {
         if (retired[t.id]) continue;
