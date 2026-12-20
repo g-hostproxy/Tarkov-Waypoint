@@ -105,7 +105,7 @@ export function wikiScore(task, wt) {
 }
 /* ids to hide: among same-named quests of the same level, one that the wiki page no longer describes while another still matches it well */
 export function retiredIn(group, wt) {
-  if (group.length < 2) return [];
+  if (group.length < 2 || group.some(t => t.factionName)) return [];            // BEAR / USEC versions of a quest are both real
   const out = [], byLevel = new Map();
   for (const t of group) (byLevel.get(t.minPlayerLevel) || byLevel.set(t.minPlayerLevel, []).get(t.minPlayerLevel)).push(t);
   for (const same of byLevel.values()) {
