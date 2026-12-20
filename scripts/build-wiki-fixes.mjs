@@ -136,6 +136,8 @@ async function main() {
   const byTitle = new Map();
   for (const t of tasks.values()) { const ti = titleOf(t); if (ti) (byTitle.get(ti) || byTitle.set(ti, []).get(ti)).push(t); }
   const titles = [...byTitle.keys()], fixes = {}, notes = [], retired = {};
+  /* quests the game data still lists but the game no longer has, found by hand (the wiki page can describe both versions, so it can't tell them apart): data/retired-quests.json = { "<task id>": "<note>" } */
+  try { Object.assign(retired, JSON.parse(readFileSync('data/retired-quests.json', 'utf8'))); } catch {}
   let seen = 0;
   for (let i = 0; i < titles.length; i += 40) {
     const batch = titles.slice(i, i + 40);
@@ -148,7 +150,6 @@ async function main() {
     for (const ti of batch) {
       let fin = ti; for (let k = 0; k < 3 && back[fin]; k++) fin = back[fin];
       const wt = pages.get(fin)?.revisions?.[0]?.slots?.main?.content; if (!wt) continue; seen++;
-      if (byTitle.get(ti).length > 1) console.log('  GROUP ' + ti + ': ' + byTitle.get(ti).map(t => (t.map?.normalizedName || '-') + ' L' + t.minPlayerLevel + ' score=' + wikiScore(t, wt)).join(' | ') + ' | wiki lines=' + JSON.stringify(wikiInfo(wt).lines).slice(0, 300));
       for (const t of retiredIn(byTitle.get(ti), wt)) { retired[t.id] = t.name + (t.map ? ' (' + t.map.normalizedName + ')' : ''); notes.push('RETIRED ' + retired[t.id] + ': the wiki no longer describes it'); }
       for (const t of byTitle.get(ti)) {
         if (retired[t.id]) continue;
