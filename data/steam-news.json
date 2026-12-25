@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-25T16:33:50.307Z",
+ "updated": "2026-12-25T21:57:38.191Z",
  "app": 3932890,
  "items": [
+  {
+   "id": "1852363463763178",
+   "title": "TarkovTV on December 26!",
+   "date": "2026-12-25",
+   "ts": 1798218111000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1852363463763178",
+   "img": "https://clan.fastly.steamstatic.com/images/45781996/afc7079b012d89f85bfc861da87e60d56c4391bc.jpg",
+   "summary": "Watch the next episode of TarkovTV LIVE on December 26 at 2:00 PM GMT / 09:00 AM EST. The podcast will be focused on the UNTAR Control season and future plans…",
+   "tag": "News"
+  },
   {
    "id": "1852363463737064",
    "title": "Escape from Tarkov & Broken Arrow bundle!",
@@ -111,16 +121,6 @@
    "img": "https://clan.fastly.steamstatic.com/images/45781996/5ac4a005e547c84346d34462e729761d5dd369d4.jpg",
    "summary": "New Halloween in-game event; · Switched the in-game weather season to fall…",
    "tag": "Patch notes"
-  },
-  {
-   "id": "1846651706681057",
-   "title": "New in-game survey",
-   "date": "2026-10-16",
-   "ts": 1792149668000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1846651706681057",
-   "img": "",
-   "summary": "A new in-game survey is now available, focused on the Leagues system…",
-   "tag": "Survey"
   }
  ]
 }
