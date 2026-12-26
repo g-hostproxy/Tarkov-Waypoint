@@ -151,6 +151,18 @@
    ]
   },
   {
+   "code": "INSIDERGAMING",
+   "firstSeen": "2026-12-26",
+   "lastSeen": "2026-12-26",
+   "sources": [
+    {
+     "name": "Insider Gaming",
+     "url": "https://insider-gaming.com/all-escape-from-tarkov-codes-rewards/",
+     "date": "2026-12-26"
+    }
+   ]
+  },
+  {
    "code": "INTELPLEASE",
    "firstSeen": "2026-12-02",
    "lastSeen": "2026-12-26",
@@ -555,6 +567,6 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-26T09:53:07.318Z",
+ "updated": "2026-12-26T16:21:27.948Z",
  "note": "Codes are reported by players and sites, not tested. Add a code by hand under \"manual\" ({ \"code\":\"X\", \"date\":\"YYYY-MM-DD\", \"note\":\"...\" }); put a wrong one under \"dismissed\"."
 }
