@@ -1,7 +1,27 @@
 {
- "updated": "2026-12-26T16:21:31.023Z",
+ "updated": "2026-12-26T20:52:20.446Z",
  "app": 3932890,
  "items": [
+  {
+   "id": "1852363463766144",
+   "title": "Winter Twitch Drops Campaign!",
+   "date": "2026-12-26",
+   "ts": 1798311060000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1852363463766144",
+   "img": "https://clan.fastly.steamstatic.com/images/45781996/62a70321129fa31271a9abf48098b56744f28bc5.jpg",
+   "summary": "As tradition holds, we are launching the winter Twitch Drops campaign! During the holidays, you can look forward to streams from your favorite creators, broadcasts on…",
+   "tag": "Twitch drops"
+  },
+  {
+   "id": "1852363463765816",
+   "title": "Update 1.4.0.0",
+   "date": "2026-12-26",
+   "ts": 1798302077000,
+   "url": "https://store.steampowered.com/news/app/3932890/view/1852363463765816",
+   "img": "https://clan.fastly.steamstatic.com/images/45781996/d6c14a911426c34a1d01ebeba42f0c03e5fd3ee6.jpg",
+   "summary": "Season 2: UNTAR Control The second season of Escape from Tarkov, UNTAR Control, has begun. The season focuses on the UNTAR contingent in the Norvinsk region…",
+   "tag": "Patch notes"
+  },
   {
    "id": "1852363463763178",
    "title": "TarkovTV on December 26!",
@@ -28,7 +48,7 @@
    "date": "2026-12-17",
    "ts": 1797530867000,
    "url": "https://store.steampowered.com/news/app/3932890/view/1852363463732421",
-   "img": "",
+   "img": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3932890/467d010470fabf06dd4f1262c1fccd65b985c777/capsule_616x353.jpg",
    "summary": "Winter Sale has begun, and UNTAR Control season is getting closer! To celebrate, Escape from Tarkov editions are up to 25% off - a great opportunity to prepare for the…",
    "tag": "Sale"
   },
@@ -101,26 +121,6 @@
    "img": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3932890/3c90584f07e009ebc5b6065a628b9c65ec0d29d3/capsule_616x353_alt_assets_2.jpg",
    "summary": "The release anniversary of Escape from Tarkov is approaching! To celebrate, a unique Standard Edition & PvE Zone bundle is now available on Steam…",
    "tag": "Sale"
-  },
-  {
-   "id": "1849192144186795",
-   "title": "New in-game survey",
-   "date": "2026-11-13",
-   "ts": 1794568023000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1849192144186795",
-   "img": "",
-   "summary": "A new in-game survey is now available, focused on the EXFIL Brothers Program…",
-   "tag": "Survey"
-  },
-  {
-   "id": "1847920302235601",
-   "title": "Patch 1.3.0.0",
-   "date": "2026-10-29",
-   "ts": 1793292990000,
-   "url": "https://store.steampowered.com/news/app/3932890/view/1847920302235601",
-   "img": "https://clan.fastly.steamstatic.com/images/45781996/5ac4a005e547c84346d34462e729761d5dd369d4.jpg",
-   "summary": "New Halloween in-game event; · Switched the in-game weather season to fall…",
-   "tag": "Patch notes"
   }
  ]
 }
