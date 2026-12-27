@@ -3391,6 +3391,9 @@ const STORY_QUESTS = (function(){
 })();
 MANUAL_QUESTS.push(...STORY_QUESTS);
 /* Postman Pat - Part 2: the letter is in the bunker room at the south end of Factory's main hall (spot read off a labelled map of the bunker) */
+/* the five posters the 1.4 change added to Collector, until the game data lists them (see loadTasks). Names as the game spells them. */
+const COLLECTOR_EXTRA = [['Killa fangirl poster', '67f924a9154a04c33b0a3c57'], ['Grenade girl poster', '67f924adb45d94a2600a8cc8'], ['Unusual leather rig poster', '67f924b1b07831a6ef0ce317'],
+  ['Valkyrie poster', ''], ['Vvedenskaya poster', '']];   /* [name, item id]; a blank id is looked up by name */
 const OBJ_PLACES = [
   { task:"The Labyrinth", obj:'manual-story-the-labyrinth-3', map:'shoreline', x:-163.23, y:0, z:-83.71, floor:"" },   // Visit: Access the underground facility,
   { task:"The Labyrinth", obj:'manual-story-the-labyrinth-4', map:'the-labyrinth', x:-15.18, y:0, z:-22.14, floor:"" },   // Visit: Locate the traces of the BEAR squad,
@@ -3633,6 +3636,21 @@ async function loadTasks(force){
       }) });
     }
   }catch(e){ console.warn('wiki fixes skipped', e); }
+  /* Collector items the game data has not caught up with yet (the Season 2 / 1.4 change added five posters).
+     Added to the Collector quest only when the quest does not already list that item, so they vanish from here by themselves once tarkov.dev has them. */
+  try{
+    const sig = n => String(n).toLowerCase().replace(/[^a-z0-9]/g, '').split('').sort().join('');           /* spelling-proof: the feed has "YXMC", the game says "YMXC" */
+    let il = null; try{ if(window.RRP && window.RRP.items) il = await Promise.race([window.RRP.items(), new Promise(r => setTimeout(() => r(null), 4000))]); }catch(e){}
+    const idOf = (n, id) => id || ((Array.isArray(il) ? il : []).find(x => x && String(x.name).toLowerCase() === n.toLowerCase()) || {}).id || '';
+    const extra = COLLECTOR_EXTRA.map(([n, id]) => [n, idOf(n, id)]);
+    data = Object.assign({}, data, { tasks: data.tasks.map(t => {
+      if(String(t.name).toLowerCase() !== 'collector' || !(t.objectives || []).some(o => o.type === 'giveItem')) return t;
+      const have = new Set((t.objectives || []).map(o => sig(String(o.description || '').replace(/^.*?item:\s*/i, ''))));
+      const add = extra.filter(([n]) => !have.has(sig(n))).map(([n, id]) => ({ id:'extra-collector-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), type:'giveItem', description:'Hand over the found in raid item: ' + n, optional:false, maps:[], zones:[], possibleLocations:[],
+        req:{ find:[{ names:[n], ids:id ? [id] : [], count:1, fir:true, note:'hand in', extra:'' }] } }));
+      return add.length ? Object.assign({}, t, { objectives:(t.objectives || []).concat(add) }) : t;
+    }) });
+  }catch(e){ console.warn('collector extras skipped', e); }
   /* objectives no data gives a place for, but that do happen at a fixed spot (placed by hand, as game x / y / z): OBJ_PLACES in this file,
      plus whatever was placed in the editor on this device. Runs after the wiki quests are added so they can be pinned too. */
   try{
@@ -17243,6 +17261,9 @@ document.addEventListener('click', e => {
 })();
 
 const CHANGELOG = [
+  { d:'2026-12-27', items:[
+      ['fix','Kappa tracker: the Collector quest now lists the five new posters it asks for (Killa fangirl, Grenade girl, Unusual leather rig, Valkyrie and Vvedenskaya)'],
+    ]},
   { d:'2026-12-26', items:[
       ['new','Item finder (Tools menu): search any item, pick a map, and see every loose-loot spot where it can spawn, marked on the map'],
     ]},
