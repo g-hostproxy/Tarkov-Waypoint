@@ -18862,6 +18862,7 @@ const PVP_HOTSPOTS = [
 .if-chip b{color:var(--accent);margin-left:6px}.if-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.if-chip:focus-visible{outline:2px solid var(--accent)}
 .if-go{display:block;margin:14px auto 2px;padding:8px 26px;font-weight:700}
 #ifBar{position:fixed;z-index:1250;left:calc(50% - 175px);bottom:46px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(620px,94vw);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#ifBar{flex-wrap:wrap}#ifBar>span{flex:1;min-width:200px}#ifBar .if-fl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}#ifBar .if-fc{all:unset;box-sizing:border-box;cursor:pointer;padding:2px 9px;border:1px solid var(--line);border-radius:12px;font-size:12px;background:var(--panel2)}#ifBar .if-fc[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#ifBar .if-fc:focus-visible{outline:2px solid var(--accent)}
 #ifBar[hidden]{display:none}#ifBar img{width:30px;height:30px;object-fit:contain;flex:none}#ifBar button{padding:2px 10px;font-size:12px}
 `; document.head.appendChild(css);
   const dlg = document.createElement('dialog'); dlg.id = 'itemFind'; dlg.setAttribute('aria-label', 'Item finder'); document.body.appendChild(dlg);
@@ -18932,17 +18933,59 @@ const PVP_HOTSPOTS = [
 
   /* ---- on the map ---- */
   function clear(){ try{ if(layer && S.map) S.map.removeLayer(layer); }catch(e){} layer = null; }
+  /* ---- floors: a spot's height (and place) decides which of the map's floors it is on, from the same floor list the map picture uses ---- */
+  const inB = (b, x, z) => x >= Math.min(b[0][0], b[1][0]) && x <= Math.max(b[0][0], b[1][0]) && z >= Math.min(b[0][1], b[1][1]) && z <= Math.max(b[0][1], b[1][1]);
+  const defs = k => { try{ const g = EMBEDDED_CAL_RAW.find(x => canon(x.normalizedName || x.key) === k); return g && (g.maps || [g]).find(v => v.projection === 'interactive'); }catch(e){ return null; } };
+  function floorAt(k, x, z, y){
+    const v = defs(k); if(!v || y == null || !isFinite(y)) return null;
+    let best = null;
+    (v.layers || []).forEach(l => (l.extents || []).forEach(e => {
+      if(!e.height || y < e.height[0] || y >= e.height[1]) return;
+      const bd = e.bounds && e.bounds.length; if(bd && !e.bounds.some(b => inB(b, x, z))) return;
+      const sc = bd ? 2 : 1; if(!best || sc > best.sc) best = { sc, name:l.name, id:l.svgLayer || null };
+    }));
+    return best ? { name:best.name, id:best.id } : { name:'Ground floor', id:v.svgLayer || null };
+  }
+  const heightTxt = y => y == null || !isFinite(y) ? '' : (Math.abs(y) < 1 ? 'about ground level' : Math.round(Math.abs(y)) + ' m ' + (y > 0 ? 'up' : 'down'));
+  let fname = null;                                    /* the floor shown now (null = all floors) */
+  const barBtns = () => [...document.querySelectorAll('#floors button')];
+  const idToName = (k, id) => { if(!id || id === '__all') return null; const v = defs(k); if(!v) return null; if(id === v.svgLayer) return 'Ground floor'; const l = (v.layers || []).find(x => x.svgLayer === id); return l ? l.name : null; };
+  const pins = [];                                     /* every spot of the shown item: { m: marker, fl } */
+  function visible(pn){ return !fname || !pn.fl || pn.fl.name === fname; }
+  function refresh(){
+    if(!layer) return;
+    layer.clearLayers(); pins.forEach(pn => { if(visible(pn)) pn.m.addTo(layer); });
+    const fl = $('.if-fl', bar); if(!fl) return;
+    const cnt = new Map(), ys = {}; pins.forEach(pn => { const n = pn.fl ? pn.fl.name : null; if(n){ cnt.set(n, (cnt.get(n) || 0) + 1); ys[n] = (ys[n] || 0) + (pn.y || 0); } });
+    const ordered = [...cnt].sort((p, q) => ys[p[0]] / p[1] - ys[q[0]] / q[1]);
+    fl.innerHTML = cnt.size < 2 ? '' : '<button type="button" class="if-fc" data-f="" aria-pressed="' + !fname + '">All floors (' + pins.length + ')</button>' + ordered.map(([n, c]) => '<button type="button" class="if-fc" data-f="' + E(n) + '" aria-pressed="' + (fname === n) + '">' + E(n) + ' (' + c + ')</button>').join('');
+    fl.querySelectorAll('.if-fc').forEach(b => b.onclick = () => {
+      fname = b.dataset.f || null;
+      const v = defs(shown.k), id = fname ? (fname === 'Ground floor' ? (v && v.svgLayer) : ((v && v.layers || []).find(l => l.name === fname) || {}).svgLayer) : '__all';
+      const mb = barBtns().find(x => x.dataset.f === id); if(mb && !mb.classList.contains('on')) mb.click(); else refresh();
+      refresh();
+    });
+  }
+  const fb = document.getElementById('floors');
+  if(fb) fb.addEventListener('click', e => { const b = e.target.closest('button'); if(!b || !shown) return; setTimeout(() => { const n = idToName(shown.k, b.dataset.f); if(n !== fname){ fname = n; refresh(); } }, 0); });
   function draw(){
-    clear(); if(!shown || !S.map || shown.k !== S.curMap){ bar.hidden = !shown || shown.k !== S.curMap; if(shown && shown.k !== S.curMap){ shown = null; bar.hidden = true; } return; }
+    clear(); pins.length = 0;
+    if(!shown || !S.map || shown.k !== S.curMap){ if(shown && shown.k !== S.curMap) shown = null; bar.hidden = true; return; }
     const M = data && data.maps[shown.k]; if(!M) return;
     const idx = M.i[shown.id] || [], ts = typesOf(shown.id).filter(t => (M.c || {})[t]); if(!idx.length && !ts.length) return;
     layer = L.layerGroup().addTo(S.map);
-    ts.forEach(t => M.c[t].forEach(p => L.circleMarker([p[1], p[0]], { radius:6, color:'#06120f', weight:2, fillColor:'#5ab0ff', fillOpacity:.95 }).bindTooltip(E(tLabel(t)) + ': ' + E(shown.name) + ' can be found here', { direction:'top' }).addTo(layer)));
-    idx.forEach(n => { const p = M.p[n];
-      L.circleMarker([p[1], p[0]], { radius:7, color:'#06120f', weight:2, fillColor:'#ffb020', fillOpacity:.95, pane:'markerPane' }).bindTooltip(E(shown.name) + ' can spawn here', { direction:'top' }).addTo(layer); });
-    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + (idx.length + ts.reduce((a, t) => a + M.c[t].length, 0)) + ' spots on ' + E(mapName(shown.k)) + '<small class="muted"> (' + idx.length + ' loose, ' + ts.reduce((a, t) => a + M.c[t].length, 0) + ' in containers)</small></span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button>';
+    const mk = (p, t) => { const fl = floorAt(shown.k, p[0], p[1], p[2]);
+      const m = L.circleMarker([p[1], p[0]], t ? { radius:6, color:'#06120f', weight:2, fillColor:'#5ab0ff', fillOpacity:.95 } : { radius:7, color:'#06120f', weight:2, fillColor:'#ffb020', fillOpacity:.95 })
+        .bindTooltip(E(t ? tLabel(t) : 'Loose loot') + ': ' + E(shown.name) + ' can be found here' + (fl ? '<br>' + E(fl.name) + (heightTxt(p[2]) ? ' \u00b7 ' + heightTxt(p[2]) : '') : ''), { direction:'top' });
+      pins.push({ m, fl, y:p[2] }); };
+    ts.forEach(t => M.c[t].forEach(p => mk(p, t)));
+    idx.forEach(n => mk(M.p[n], null));
+    const nCont = ts.reduce((a, t) => a + M.c[t].length, 0);
+    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + (idx.length + nCont) + ' spots on ' + E(mapName(shown.k)) + '<small class="muted"> (' + idx.length + ' loose, ' + nCont + ' in containers)</small></span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button><div class="if-fl"></div>';
     bar.hidden = false;
-    $('#ifClear', bar).onclick = () => { shown = null; clear(); bar.hidden = true; };
+    { const on = barBtns().find(b => b.classList.contains('on')); fname = on ? idToName(shown.k, on.dataset.f) : null; }
+    refresh();
+    $('#ifClear', bar).onclick = () => { shown = null; clear(); pins.length = 0; bar.hidden = true; };
     $('#ifChange', bar).onclick = () => open(shown ? shown.name : '');
   }
   async function show(it, k){

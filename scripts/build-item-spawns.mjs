@@ -1,6 +1,6 @@
 // Builds data/item-spawns.json for the Item finder: for every item, the loose-loot spawn points where it can appear, per map.
 // Source: json.tarkov.dev's maps file (lootLoose). Containers are not included: that file lists where they are, not what is inside.
-// Output: { t, n, maps: { <map key>: { p: [[x, z], ...], i: { <itemId>: [index into p, ...] }, c: { <container type>: [[x, z], ...] } } } }  (x and z are the game's metres, as the map pins use)
+// Output: { t, n, maps: { <map key>: { p: [[x, z, height], ...], i: { <itemId>: [index into p, ...] }, c: { <container type>: [[x, z, height], ...] } } } }  (x and z are the game's metres, as the map pins use)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const SRC = process.env.ITEM_SPAWNS_SRC || 'https://json.tarkov.dev/regular/maps';   // a file path works too (for testing)
@@ -33,8 +33,8 @@ for (const m of list) {
   const M = maps[k] = maps[k] || { p: [], i: {}, at: new Map() };
   for (const s of m.lootLoose || []) {
     if (!s || !s.position || !Array.isArray(s.items)) continue;
-    const x = Math.round(s.position.x * 10) / 10, z = Math.round(s.position.z * 10) / 10, id = x + ',' + z;
-    let idx = M.at.get(id); if (idx === undefined) { idx = M.p.length; M.p.push([x, z]); M.at.set(id, idx); spawns++; }
+    const x = Math.round(s.position.x * 10) / 10, z = Math.round(s.position.z * 10) / 10, y = Math.round((s.position.y || 0) * 10) / 10, id = x + ',' + z + ',' + y;
+    let idx = M.at.get(id); if (idx === undefined) { idx = M.p.length; M.p.push([x, z, y]); M.at.set(id, idx); spawns++; }
     for (const it of new Set(s.items.map(v => (typeof v === 'string' ? v : v && v.id)).filter(Boolean))) {
       const a = (M.i[it] = M.i[it] || []); if (a[a.length - 1] !== idx && !a.includes(idx)) a.push(idx);
     }
@@ -49,8 +49,8 @@ for (const m of list) {
   for (const c of m.lootContainers || []) {
     const id = typeof c.lootContainer === 'string' ? c.lootContainer : c.lootContainer && c.lootContainer.id, ty = typeOf[id] || (c.lootContainer && c.lootContainer.normalizedName);
     if (!ty || !c.position) continue;
-    const x = Math.round(c.position.x * 10) / 10, z = Math.round(c.position.z * 10) / 10, key = ty + '|' + x + ',' + z;
-    if (C.seen.has(key)) continue; C.seen.add(key); (C.t[ty] = C.t[ty] || []).push([x, z]);
+    const x = Math.round(c.position.x * 10) / 10, z = Math.round(c.position.z * 10) / 10, y = Math.round((c.position.y || 0) * 10) / 10, key = ty + '|' + x + ',' + z + ',' + y;
+    if (C.seen.has(key)) continue; C.seen.add(key); (C.t[ty] = C.t[ty] || []).push([x, z, y]);
   }
 }
 const out = { t: Date.now(), n: spawns, maps: {} };
