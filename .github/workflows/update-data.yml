@@ -75,6 +75,10 @@ jobs:
         env:
           FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: node scripts/build-steam-news.mjs
+      # Where every item can spawn as loose loot, for the Item finder tool. Refreshes hourly.
+      - name: Build item spawns
+        continue-on-error: true
+        run: node scripts/build-item-spawns.mjs
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain data)" ]; then

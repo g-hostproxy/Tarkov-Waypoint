@@ -6339,6 +6339,7 @@ function afterKeysChange(){
   /* ===================== Tools menu ===================== */
   const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
   const ITEMS = [
+    ['Item finder', 'Pick any item and see every loose-loot spot where it can spawn, on the map you choose', '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/><circle cx="11" cy="11" r="2"/>', () => { window.RRFind && window.RRFind.open(); }],
     ['Flea prices', 'Look up any item, ' + GMN + ' prices', '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2 0 3 5 1.5 5 4.2 0 1.2-1.100 2-2.600 2-1.200 0-2.100-.5-2.700-1.400M12 6.500v1.500M12 16v1.500"/>', () => document.getElementById('priceBtn').click()],
     ['Gun builder', 'Build guns, see stats, prices and save them', '<path d="M3 11h11l2-2h5v3h-4l-1 2h-3v4H8v-4H3z"/>', () => { window.RRGun && window.RRGun.open(); }],
     ['Meta ammo', 'Best ammo for each caliber', '<path d="M9 3h6l1 5v12H8V8l1-5z"/><path d="M8 11h8"/>', () => document.getElementById('ammoBtn').click()],
@@ -6368,7 +6369,7 @@ function afterKeysChange(){
     const btn = document.createElement('button'); btn.id = 'toolsBtn'; btn.type = 'button'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'toolsPop');
     btn.innerHTML = 'Tools ' + svg('<path d="M6 9l6 6 6-6"/>');
     /* a wide launcher panel: tools grouped in columns, a search box, and its own scrolling when the window is short */
-    const CATS = [['Gear &amp; prices', ['Flea prices', 'Gun builder', 'Meta ammo', 'Meta gear']], ['Hideout &amp; character', ['My PMC', 'Hideout planner', 'Craft profit', 'Barter profit', 'Generator timer', 'Skill leveling']], ['Progress &amp; sync', ['My keys', 'Prestige tracker', 'Kappa progress', 'Custom routes', 'Where am I?', 'TarkovTracker sync']], ['Get started', ['Desktop app', 'Friends', 'Take the tour', 'Share route', 'Promo codes', 'Twitch drops', 'More Tarkov apps']]];
+    const CATS = [['Gear &amp; prices', ['Flea prices', 'Item finder', 'Gun builder', 'Meta ammo', 'Meta gear']], ['Hideout &amp; character', ['My PMC', 'Hideout planner', 'Craft profit', 'Barter profit', 'Generator timer', 'Skill leveling']], ['Progress &amp; sync', ['My keys', 'Prestige tracker', 'Kappa progress', 'Custom routes', 'Where am I?', 'TarkovTracker sync']], ['Get started', ['Desktop app', 'Friends', 'Take the tour', 'Share route', 'Promo codes', 'Twitch drops', 'More Tarkov apps']]];
     const row = (x, i) => '<button type="button" role="menuitem" class="tp-card" data-i="' + i + '" data-n="' + (x[0] + ' ' + x[1]).toLowerCase().replace(/"/g, '') + '"><span class="np-i">' + svg(x[2]) + '</span><span class="np-t"><b>' + x[0] + '</b><small>' + x[1] + '</small></span></button>';
     const pop = document.createElement('div'); pop.id = 'toolsPop'; pop.className = 'mega'; pop.setAttribute('role', 'menu'); pop.setAttribute('aria-label', 'Tools'); pop.hidden = true;
     pop.innerHTML = '<div class="tp-top"><span class="tp-ttl">Tools</span><input type="search" id="toolsFind" placeholder="Find a tool…" autocomplete="off" spellcheck="false" aria-label="Find a tool"></div>' +
@@ -17239,6 +17240,9 @@ document.addEventListener('click', e => {
 })();
 
 const CHANGELOG = [
+  { d:'2026-12-26', items:[
+      ['new','Item finder (Tools menu): search any item, pick a map, and see every loose-loot spot where it can spawn, marked on the map'],
+    ]},
   { d:'2026-11-08', items:[
       ['new','Key stops: tap the door photo to see it big, with Prev / Next through the key\'s other photos'],
             ['new','Playing as BEAR or USEC: a few quests differ by side (The Huntsman Path - Administrator is Reserve for BEAR, Lighthouse for USEC). Pick your side under your quest list to hide the other one\'s; with Both, they show with a BEAR / USEC badge'],
@@ -18834,6 +18838,124 @@ const PVP_HOTSPOTS = [
   }
   btn.addEventListener('click', () => { const on = panel.hidden; panel.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false'); if(on){ loadItems(); render(); place(); } });
   { const _do = drawOverlay; drawOverlay = function(){ _do(); if(!panel.hidden){ render(); place(); } }; }
+})();
+</script>
+<script>
+/* ============ Item finder: pick any item, pick a map, and see every loose-loot spot where that item can spawn ============ */
+(function(){
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const css = document.createElement('style'); css.textContent = `
+#itemFind{width:min(640px,94vw);max-height:86vh;overflow:auto;padding:14px}
+#itemFind .if-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}#itemFind .if-h h2{flex:1;margin:0}
+#itemFind input[type=search]{width:100%;box-sizing:border-box;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);font-size:14px}
+#itemFind .if-note{color:var(--mute);font-size:12px;margin:8px 0}
+.if-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.if-row{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);cursor:pointer}
+.if-row:hover,.if-row:focus-visible{border-color:var(--accent)}.if-row.none{opacity:.6}
+.if-row img,.if-big img{width:42px;height:42px;object-fit:contain;background:#0003;border-radius:5px;flex:none}
+.if-row b{display:block;font-size:13px}.if-row small{color:var(--mute)}
+.if-big{display:flex;gap:12px;align-items:center;margin:4px 0 10px}.if-big img{width:64px;height:64px}.if-big b{font-size:17px;display:block}
+.if-chips{display:flex;flex-wrap:wrap;gap:6px}
+.if-chip{all:unset;box-sizing:border-box;cursor:pointer;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);font-size:13px}
+.if-chip b{color:var(--accent);margin-left:6px}.if-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.if-chip:focus-visible{outline:2px solid var(--accent)}
+.if-go{display:block;margin:14px auto 2px;padding:8px 26px;font-weight:700}
+#ifBar{position:fixed;z-index:1250;left:calc(50% - 175px);bottom:46px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(620px,94vw);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#ifBar[hidden]{display:none}#ifBar img{width:30px;height:30px;object-fit:contain;flex:none}#ifBar button{padding:2px 10px;font-size:12px}
+`; document.head.appendChild(css);
+  const dlg = document.createElement('dialog'); dlg.id = 'itemFind'; dlg.setAttribute('aria-label', 'Item finder'); document.body.appendChild(dlg);
+  const bar = document.createElement('div'); bar.id = 'ifBar'; bar.hidden = true; bar.setAttribute('role', 'status'); document.body.appendChild(bar);
+
+  let data = null, loading = null, items = null, sel = null, pickMap = null, layer = null, shown = null;
+  const mapName = k => (typeof MAP_LABEL !== 'undefined' && MAP_LABEL[k]) || k;
+  const icon = id => typeof itemIconUrl === 'function' ? itemIconUrl(id) : '';
+  function load(){
+    if(loading) return loading;
+    loading = (async () => {
+      try{
+        const r = await fetch('data/item-spawns.json?h=' + Math.floor(Date.now() / 36e5), { cache:'no-cache' }); if(r.ok) data = await r.json();
+      }catch(e){}
+      try{ const l = window.RRP && window.RRP.items && await window.RRP.items(); if(l) items = l.filter(x => x && x.id && x.name); }catch(e){}
+      loading = null; return !!(data && items);
+    })();
+    return loading;
+  }
+  const counts = id => { const out = []; if(data) Object.keys(data.maps).forEach(k => { const a = data.maps[k].i[id]; if(a && a.length) out.push([k, a.length]); }); return out.sort((a, b) => b[1] - a[1]); };
+  const total = id => counts(id).reduce((s, c) => s + c[1], 0);
+  const sub = id => { const c = counts(id); return c.length ? total(id) + ' spawn points on ' + c.length + (c.length === 1 ? ' map' : ' maps') : 'No loose spawn points in the data'; };
+
+  function viewSearch(q){
+    q = (q || '').trim().toLowerCase();
+    let rows = [];
+    if(items && q){
+      const ts = q.split(/\s+/);
+      rows = items.filter(it => { const n = (it.name + ' ' + (it.shortName || '')).toLowerCase(); return ts.every(t => n.includes(t)); });
+      const has = new Map(); rows.forEach(it => has.set(it.id, total(it.id)));
+      rows.sort((a, b) => (has.get(b.id) > 0) - (has.get(a.id) > 0) || a.name.length - b.name.length || a.name.localeCompare(b.name));
+      rows = rows.slice(0, 40);
+    }
+    const list = $('#ifList', dlg); if(!list) return;
+    list.innerHTML = !q ? '' : rows.length ? rows.map(it => { const t = total(it.id); return '<button type="button" class="if-row' + (t ? '' : ' none') + '" data-id="' + E(it.id) + '"><img loading="lazy" src="' + E(icon(it.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(it.name) + '</b><small>' + E(sub(it.id)) + '</small></span></button>'; }).join('') : '<p class="if-note">No item matches that.</p>';
+  }
+  function shell(inner){
+    dlg.innerHTML = '<div class="if-h"><h2>Item finder</h2><button type="button" id="ifX">Close</button></div>' + inner;
+    $('#ifX', dlg).onclick = () => dlg.close();
+  }
+  function home(q){
+    sel = null; pickMap = null;
+    shell('<input type="search" id="ifQ" placeholder="Type an item name, e.g. GigaBeef" autocomplete="off" spellcheck="false" aria-label="Item name"><p class="if-note">' +
+      (items ? 'Pick an item to see the maps it can spawn on and where.' : 'Loading the item list\u2026') + '</p><div class="if-list" id="ifList"></div>');
+    const inp = $('#ifQ', dlg); inp.value = q || ''; inp.addEventListener('input', () => viewSearch(inp.value)); viewSearch(inp.value);
+    dlg.querySelectorAll('.if-row').forEach(b => b.onclick = () => detail(b.dataset.id));
+    $('#ifList', dlg).addEventListener('click', e => { const b = e.target.closest('.if-row'); if(b) detail(b.dataset.id); });
+    setTimeout(() => inp.focus(), 30);
+  }
+  function detail(id){
+    sel = (items || []).find(x => x.id === id); if(!sel) return;
+    const cs = counts(id), cur = S.curMap;
+    pickMap = (cs.find(c => c[0] === cur) || cs[0] || [null])[0];
+    shell('<button type="button" id="ifBack">\u2190 Back to search</button><div class="if-big"><img src="' + E(icon(id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(sel.name) + '</b><small class="muted">' + E(sub(id)) + '</small></span></div>' +
+      (cs.length ? '<div class="if-note" style="margin-top:0">Where it can spawn (pick a map):</div><div class="if-chips">' + cs.map(c => '<button type="button" class="if-chip" data-k="' + E(c[0]) + '" aria-pressed="' + (c[0] === pickMap) + '">' + E(mapName(c[0])) + '<b>' + c[1] + '</b></button>').join('') + '</div><button type="button" class="if-go pill" id="ifGo" style="background:var(--accent);color:var(--ink)">Show on map</button>'
+        : '<p class="if-note">This item has no loose-loot spawn points in the data. It may only come from containers, traders, barters or quests.</p>') +
+      '<p class="if-note">These are the loose-loot spots (on floors, shelves and tables) where the item can appear. Items found inside containers such as jackets, drawers or crates are not included, because the game data does not say what each container holds.</p>');
+    $('#ifBack', dlg).onclick = () => home(lastQ);
+    dlg.querySelectorAll('.if-chip').forEach(b => b.onclick = () => { pickMap = b.dataset.k; dlg.querySelectorAll('.if-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+    const go = $('#ifGo', dlg); if(go) go.onclick = () => { dlg.close(); show(sel, pickMap); };
+  }
+  let lastQ = '';
+  dlg.addEventListener('input', e => { if(e.target.id === 'ifQ') lastQ = e.target.value; });
+
+  /* ---- on the map ---- */
+  function clear(){ try{ if(layer && S.map) S.map.removeLayer(layer); }catch(e){} layer = null; }
+  function draw(){
+    clear(); if(!shown || !S.map || shown.k !== S.curMap){ bar.hidden = !shown || shown.k !== S.curMap; if(shown && shown.k !== S.curMap){ shown = null; bar.hidden = true; } return; }
+    const M = data && data.maps[shown.k], idx = M && M.i[shown.id]; if(!idx) return;
+    layer = L.layerGroup().addTo(S.map);
+    idx.forEach(n => { const p = M.p[n];
+      L.circleMarker([p[1], p[0]], { radius:7, color:'#06120f', weight:2, fillColor:'#ffb020', fillOpacity:.95, pane:'markerPane' }).bindTooltip(E(shown.name) + ' can spawn here', { direction:'top' }).addTo(layer); });
+    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + idx.length + ' spawn point' + (idx.length === 1 ? '' : 's') + ' on ' + E(mapName(shown.k)) + '</span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button>';
+    bar.hidden = false;
+    $('#ifClear', bar).onclick = () => { shown = null; clear(); bar.hidden = true; };
+    $('#ifChange', bar).onclick = () => open(shown ? shown.name : '');
+  }
+  async function show(it, k){
+    if(!it || !k) return;
+    shown = { id:it.id, name:it.name, k };
+    if(S.curMap !== k){ try{ await openMap(k); }catch(e){} }
+    draw();
+    try{
+      const M = data.maps[k], pts = (M.i[it.id] || []).map(n => [M.p[n][1], M.p[n][0]]);
+      if(S.map && pts.length) S.map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom:(S.fitZoom || 0) + 3, animate:true });
+    }catch(e){}
+  }
+  { const _do = drawOverlay; drawOverlay = function(){ _do(); try{ draw(); }catch(e){} }; }
+  async function open(q){
+    lastQ = q || lastQ || '';
+    home(lastQ); if(!dlg.open) dlg.showModal();
+    if(!data || !items){ await load(); if(dlg.open && !sel){ home(lastQ); } }
+  }
+  window.RRFind = { open, show:(id, k) => { const it = (items || []).find(x => x.id === id); return show(it, k); }, _state:() => ({ data, items, shown }) };
 })();
 </script>
 <script>
