@@ -1,10 +1,24 @@
 {
  "items": [
   {
+   "id": "134dr9n",
+   "title": "Escape from Tarkov Winter Twitch Drops: Loot and New Seasonal Quests",
+   "source": "space4games",
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPeV9Vd211S3ZJX29RdDBTUHdYR1VzTVpLNGFSRDAxWjFibWxBcDExSmF5RGJ1eDNHYU9wN0dfVzdzREl5cTM3a3VRa2FycW1lbFAwRElSdEpJUjdSVzJsNU9EdGt3WlYtY2tlOWRrUnRFZWZWWVdocmczUC1MTEYzTllIdjAxcDVDcERZanQ2SXY?oc=5",
+   "date": "2026-12-27"
+  },
+  {
    "id": "1hktd7s",
    "title": "Escape from Tarkov Winter Twitch Drops: Dates, Rewards and How to Claim",
    "source": "Happy Gamer",
    "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBSWm5KcFdXa2o0aWpNU2czaUp1T2Y0YThNRkFZeGlOTHdwcVZESFlaanRySWh6YzlvV0J5bkgxSklsNDBFeVRfNW5aNEMxdEhDWWZxRlF6UXczUUVoSi14U2pHX3BKNWJJVzhDVUlnc1BiWU9sMEJmYQ?oc=5",
+   "date": "2026-12-26"
+  },
+  {
+   "id": "xpgzbx",
+   "title": "Winter Twitch Drops Campaign in Escape from Tarkov and Tarkov: Arena",
+   "source": "EscapeFromTarkov.com",
+   "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE93X3dMbkVtR19SeWREX1U3VFp0TTB4Z3NkOWd5VXhXUzdTdXZGODI1ZTdLdm9ha3pPTF9BTVRubU9ibGNhc3E5RmRGMjg0SGNmaEV3bnFVTQ?oc=5",
    "date": "2026-12-26"
   },
   {
@@ -16,7 +30,7 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-27T07:10:06.130Z",
+ "updated": "2026-12-27T14:32:13.631Z",
  "note": "News headlines about Tarkov Twitch drops; dates are the day each was published, not the drop dates. Put a wrong one's id under \"dismissed\".",
  "campaigns": [
   {
