@@ -18865,7 +18865,7 @@ const PVP_HOTSPOTS = [
 .if-chip b{color:var(--accent);margin-left:6px}.if-chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.if-chip:focus-visible{outline:2px solid var(--accent)}
 .if-go{display:block;margin:14px auto 2px;padding:8px 26px;font-weight:700}
 #ifBar{position:fixed;z-index:1250;left:calc(50% - 175px);bottom:46px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;max-width:min(620px,94vw);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:6px 10px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
-#ifBar{flex-wrap:wrap}#ifBar>span{flex:1;min-width:200px}#ifBar .if-fl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}#ifBar .if-fc{all:unset;box-sizing:border-box;cursor:pointer;padding:2px 9px;border:1px solid var(--line);border-radius:12px;font-size:12px;background:var(--panel2)}#ifBar .if-fc[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#ifBar .if-fc:focus-visible{outline:2px solid var(--accent)}
+#ifBar{flex-wrap:wrap}#ifBar>span{flex:1;min-width:200px}#ifBar .if-fl,#ifBar .if-ty{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px}#ifBar .if-ty small{align-self:center;color:var(--mute);font-size:12px}#ifBar .if-fc{all:unset;box-sizing:border-box;cursor:pointer;padding:2px 9px;border:1px solid var(--line);border-radius:12px;font-size:12px;background:var(--panel2)}#ifBar .if-fc[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}#ifBar .if-fc:focus-visible{outline:2px solid var(--accent)}
 #ifBar[hidden]{display:none}#ifBar img{width:30px;height:30px;object-fit:contain;flex:none}#ifBar button{padding:2px 10px;font-size:12px}
 `; document.head.appendChild(css);
   const dlg = document.createElement('dialog'); dlg.id = 'itemFind'; dlg.setAttribute('aria-label', 'Item finder'); document.body.appendChild(dlg);
@@ -18965,14 +18965,24 @@ const PVP_HOTSPOTS = [
   const barBtns = () => [...document.querySelectorAll('#floors button')];
   const idToName = (k, id) => { if(!id || id === '__all') return null; const v = defs(k); if(!v) return null; if(id === v.svgLayer) return 'Ground floor'; const l = (v.layers || []).find(x => x.svgLayer === id); return l ? l.name : null; };
   const pins = [];                                     /* every spot of the shown item: { m: marker, fl } */
-  function visible(pn){ return !fname || !pn.fl || pn.fl.name === fname; }
+  let shownEst = false;
+  const visible0 = pn => !hideT.has(pn.ty);
+  let hideT = new Set(); try{ hideT = new Set(JSON.parse(localStorage.getItem('rr_if_hide') || '[]')); }catch(e){}
+  const saveHide = () => { try{ localStorage.setItem('rr_if_hide', JSON.stringify([...hideT])); }catch(e){} };
+  function visible(pn){ return !hideT.has(pn.ty) && (!fname || !pn.fl || pn.fl.name === fname); }
   function refresh(){
     if(!layer) return;
     layer.clearLayers(); pins.forEach(pn => { if(visible(pn)) pn.m.addTo(layer); });
+    const ty = $('.if-ty', bar);
+    if(ty){
+      const tc = new Map(); pins.forEach(pn => tc.set(pn.ty, (tc.get(pn.ty) || 0) + 1));
+      ty.innerHTML = tc.size < 2 ? '' : '<small>Show:</small>' + [...tc].sort((a, b) => (a[0] === '__loose' ? -1 : b[0] === '__loose' ? 1 : b[1] - a[1])).map(([t, c]) => '<button type="button" class="if-fc" data-t="' + E(t) + '" aria-pressed="' + !hideT.has(t) + '">' + (t === '__loose' ? (shownEst ? 'Loose loot (estimated)' : 'Loose loot') : E(tLabel(t))) + ' (' + c + ')</button>').join('');
+      ty.querySelectorAll('.if-fc').forEach(b => b.onclick = () => { const t = b.dataset.t; if(hideT.has(t)) hideT.delete(t); else hideT.add(t); saveHide(); refresh(); });
+    }
     const fl = $('.if-fl', bar); if(!fl) return;
-    const cnt = new Map(), ys = {}; pins.forEach(pn => { const n = pn.fl ? pn.fl.name : null; if(n){ cnt.set(n, (cnt.get(n) || 0) + 1); ys[n] = (ys[n] || 0) + (pn.y || 0); } });
+    const cnt = new Map(), ys = {}; pins.filter(visible0).forEach(pn => { const n = pn.fl ? pn.fl.name : null; if(n){ cnt.set(n, (cnt.get(n) || 0) + 1); ys[n] = (ys[n] || 0) + (pn.y || 0); } });
     const ordered = [...cnt].sort((p, q) => ys[p[0]] / p[1] - ys[q[0]] / q[1]);
-    fl.innerHTML = cnt.size < 2 ? '' : '<button type="button" class="if-fc" data-f="" aria-pressed="' + !fname + '">All floors (' + pins.length + ')</button>' + ordered.map(([n, c]) => '<button type="button" class="if-fc" data-f="' + E(n) + '" aria-pressed="' + (fname === n) + '">' + E(n) + ' (' + c + ')</button>').join('');
+    fl.innerHTML = cnt.size < 2 ? '' : '<button type="button" class="if-fc" data-f="" aria-pressed="' + !fname + '">All floors (' + pins.filter(visible0).length + ')</button>' + ordered.map(([n, c]) => '<button type="button" class="if-fc" data-f="' + E(n) + '" aria-pressed="' + (fname === n) + '">' + E(n) + ' (' + c + ')</button>').join('');
     fl.querySelectorAll('.if-fc').forEach(b => b.onclick = () => {
       fname = b.dataset.f || null;
       const v = defs(shown.k), id = fname ? (fname === 'Ground floor' ? (v && v.svgLayer) : ((v && v.layers || []).find(l => l.name === fname) || {}).svgLayer) : '__all';
@@ -18991,11 +19001,12 @@ const PVP_HOTSPOTS = [
     const mk = (p, t) => { const fl = floorAt(shown.k, p[0], p[1], p[2]);
       const m = L.circleMarker([p[1], p[0]], t ? { radius:6, color:'#06120f', weight:2, fillColor:'#5ab0ff', fillOpacity:.95 } : { radius:7, color:lo.est ? '#ffb020' : '#06120f', weight:lo.est ? 3 : 2, fillColor:'#ffb020', fillOpacity:lo.est ? .3 : .95 })
         .bindTooltip((t ? E(tLabel(t)) + ': ' + E(shown.name) + ' can be found here' : lo.est ? 'Loose loot spot that spawns other ' + (groupOf(shown.id) === 'meds' ? 'medical items' : 'food and drink') + ': ' + E(shown.name) + ' can probably appear here too' : 'Loose loot: ' + E(shown.name) + ' can be found here') + (fl ? '<br>' + E(fl.name) + (heightTxt(p[2]) ? ' \u00b7 ' + heightTxt(p[2]) : '') : ''), { direction:'top' });
-      pins.push({ m, fl, y:p[2] }); };
+      pins.push({ m, fl, y:p[2], ty:t || '__loose' }); };
     ts.forEach(t => M.c[t].forEach(p => mk(p, t)));
     idx.forEach(n => mk(M.p[n], null));
     const nCont = ts.reduce((a, t) => a + M.c[t].length, 0);
-    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + (idx.length + nCont) + ' spots on ' + E(mapName(shown.k)) + '<small class="muted"> (' + idx.length + ' loose' + (lo.est ? ' (estimated)' : '') + ', ' + nCont + ' in containers)</small></span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button><div class="if-fl"></div>';
+    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + (idx.length + nCont) + ' spots on ' + E(mapName(shown.k)) + '<small class="muted"> (' + idx.length + ' loose' + (lo.est ? ' (estimated)' : '') + ', ' + nCont + ' in containers)</small></span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button><div class="if-ty"></div><div class="if-fl"></div>';
+    shownEst = lo.est;
     bar.hidden = false;
     { const on = barBtns().find(b => b.classList.contains('on')); fname = on ? idToName(shown.k, on.dataset.f) : null; }
     refresh();
