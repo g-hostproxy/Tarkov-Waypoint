@@ -18867,7 +18867,7 @@ const PVP_HOTSPOTS = [
   const dlg = document.createElement('dialog'); dlg.id = 'itemFind'; dlg.setAttribute('aria-label', 'Item finder'); document.body.appendChild(dlg);
   const bar = document.createElement('div'); bar.id = 'ifBar'; bar.hidden = true; bar.setAttribute('role', 'status'); document.body.appendChild(bar);
 
-  let data = null, loading = null, items = null, sel = null, pickMap = null, layer = null, shown = null;
+  let data = null, cont = null, loading = null, items = null, sel = null, pickMap = null, layer = null, shown = null;
   const mapName = k => (typeof MAP_LABEL !== 'undefined' && MAP_LABEL[k]) || k;
   const icon = id => typeof itemIconUrl === 'function' ? itemIconUrl(id) : '';
   function load(){
@@ -18876,14 +18876,18 @@ const PVP_HOTSPOTS = [
       try{
         const r = await fetch('data/item-spawns.json?h=' + Math.floor(Date.now() / 36e5), { cache:'no-cache' }); if(r.ok) data = await r.json();
       }catch(e){}
+      try{ const r = await fetch('data/item-containers.json?h=' + Math.floor(Date.now() / 36e5), { cache:'no-cache' }); if(r.ok) cont = (await r.json()).items || {}; }catch(e){}
       try{ const l = window.RRP && window.RRP.items && await window.RRP.items(); if(l) items = l.filter(x => x && x.id && x.name); }catch(e){}
       loading = null; return !!(data && items);
     })();
     return loading;
   }
-  const counts = id => { const out = []; if(data) Object.keys(data.maps).forEach(k => { const a = data.maps[k].i[id]; if(a && a.length) out.push([k, a.length]); }); return out.sort((a, b) => b[1] - a[1]); };
+  const typesOf = id => (cont && cont[id]) || [];
+  const tLabel = t => { const s = String(t).replace(/-/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+  /* per map: [map, loose spots, container spots] */
+  const counts = id => { const out = []; if(data) Object.keys(data.maps).forEach(k => { const M = data.maps[k], a = M.i[id], l = a ? a.length : 0; let c = 0; typesOf(id).forEach(t => { c += ((M.c || {})[t] || []).length; }); if(l + c) out.push([k, l + c, l, c]); }); return out.sort((a, b) => b[1] - a[1]); };
   const total = id => counts(id).reduce((s, c) => s + c[1], 0);
-  const sub = id => { const c = counts(id); return c.length ? total(id) + ' spawn points on ' + c.length + (c.length === 1 ? ' map' : ' maps') : 'No loose spawn points in the data'; };
+  const sub = id => { const c = counts(id); return c.length ? total(id) + ' spots on ' + c.length + (c.length === 1 ? ' map' : ' maps') : 'No spawn spots in the data'; };
 
   function viewSearch(q){
     q = (q || '').trim().toLowerCase();
@@ -18916,9 +18920,9 @@ const PVP_HOTSPOTS = [
     const cs = counts(id), cur = S.curMap;
     pickMap = (cs.find(c => c[0] === cur) || cs[0] || [null])[0];
     shell('<button type="button" id="ifBack">\u2190 Back to search</button><div class="if-big"><img src="' + E(icon(id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(sel.name) + '</b><small class="muted">' + E(sub(id)) + '</small></span></div>' +
-      (cs.length ? '<div class="if-note" style="margin-top:0">Where it can spawn (pick a map):</div><div class="if-chips">' + cs.map(c => '<button type="button" class="if-chip" data-k="' + E(c[0]) + '" aria-pressed="' + (c[0] === pickMap) + '">' + E(mapName(c[0])) + '<b>' + c[1] + '</b></button>').join('') + '</div><button type="button" class="if-go pill" id="ifGo" style="background:var(--accent);color:var(--ink)">Show on map</button>'
-        : '<p class="if-note">This item has no loose-loot spawn points in the data. It may only come from containers, traders, barters or quests.</p>') +
-      '<p class="if-note">These are the loose-loot spots (on floors, shelves and tables) where the item can appear. Items found inside containers such as jackets, drawers or crates are not included, because the game data does not say what each container holds.</p>');
+      (cs.length ? '<div class="if-note" style="margin-top:0">Where it can spawn (pick a map):</div><div class="if-chips">' + cs.map(c => '<button type="button" class="if-chip" data-k="' + E(c[0]) + '" aria-pressed="' + (c[0] === pickMap) + '" title="' + c[2] + ' loose, ' + c[3] + ' in containers">' + E(mapName(c[0])) + '<b>' + c[1] + '</b></button>').join('') + '</div><button type="button" class="if-go pill" id="ifGo" style="background:var(--accent);color:var(--ink)">Show on map</button>'
+        : '<p class="if-note">No spawn spots for this item in the data. It may only come from traders, barters, quests, or dead Scavs and bosses.</p>') +
+      (cs.length ? '<p class="if-note"><span style="color:#ffb020">\u25cf</span> Loose loot spot (floor, shelf, table) \u00b7 <span style="color:#5ab0ff">\u25a0</span> Container it can be found in' + (typesOf(id).length ? ': ' + typesOf(id).map(tLabel).map(E).join(', ') : '') + '. These are places the item <i>can</i> appear, not a promise: each spot only rolls it some of the time. Container lists come from the wiki, and every container of that kind on the map is shown, so the totals can be higher than the real number of places it spawns.</p>' : ''));
     $('#ifBack', dlg).onclick = () => home(lastQ);
     dlg.querySelectorAll('.if-chip').forEach(b => b.onclick = () => { pickMap = b.dataset.k; dlg.querySelectorAll('.if-chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     const go = $('#ifGo', dlg); if(go) go.onclick = () => { dlg.close(); show(sel, pickMap); };
@@ -18930,11 +18934,13 @@ const PVP_HOTSPOTS = [
   function clear(){ try{ if(layer && S.map) S.map.removeLayer(layer); }catch(e){} layer = null; }
   function draw(){
     clear(); if(!shown || !S.map || shown.k !== S.curMap){ bar.hidden = !shown || shown.k !== S.curMap; if(shown && shown.k !== S.curMap){ shown = null; bar.hidden = true; } return; }
-    const M = data && data.maps[shown.k], idx = M && M.i[shown.id]; if(!idx) return;
+    const M = data && data.maps[shown.k]; if(!M) return;
+    const idx = M.i[shown.id] || [], ts = typesOf(shown.id).filter(t => (M.c || {})[t]); if(!idx.length && !ts.length) return;
     layer = L.layerGroup().addTo(S.map);
+    ts.forEach(t => M.c[t].forEach(p => L.circleMarker([p[1], p[0]], { radius:6, color:'#06120f', weight:2, fillColor:'#5ab0ff', fillOpacity:.95 }).bindTooltip(E(tLabel(t)) + ': ' + E(shown.name) + ' can be found here', { direction:'top' }).addTo(layer)));
     idx.forEach(n => { const p = M.p[n];
       L.circleMarker([p[1], p[0]], { radius:7, color:'#06120f', weight:2, fillColor:'#ffb020', fillOpacity:.95, pane:'markerPane' }).bindTooltip(E(shown.name) + ' can spawn here', { direction:'top' }).addTo(layer); });
-    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + idx.length + ' spawn point' + (idx.length === 1 ? '' : 's') + ' on ' + E(mapName(shown.k)) + '</span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button>';
+    bar.innerHTML = '<img src="' + E(icon(shown.id)) + '" alt="" onerror="this.style.visibility=\'hidden\'"><span><b>' + E(shown.name) + '</b> \u00b7 ' + (idx.length + ts.reduce((a, t) => a + M.c[t].length, 0)) + ' spots on ' + E(mapName(shown.k)) + '<small class="muted"> (' + idx.length + ' loose, ' + ts.reduce((a, t) => a + M.c[t].length, 0) + ' in containers)</small></span><button type="button" id="ifChange">Change</button><button type="button" id="ifClear">Clear</button>';
     bar.hidden = false;
     $('#ifClear', bar).onclick = () => { shown = null; clear(); bar.hidden = true; };
     $('#ifChange', bar).onclick = () => open(shown ? shown.name : '');
@@ -18946,6 +18952,7 @@ const PVP_HOTSPOTS = [
     draw();
     try{
       const M = data.maps[k], pts = (M.i[it.id] || []).map(n => [M.p[n][1], M.p[n][0]]);
+      typesOf(it.id).forEach(t => ((M.c || {})[t] || []).forEach(p => pts.push([p[1], p[0]])));
       if(S.map && pts.length) S.map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom:(S.fitZoom || 0) + 3, animate:true });
     }catch(e){}
   }

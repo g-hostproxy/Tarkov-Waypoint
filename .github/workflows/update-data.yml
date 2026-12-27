@@ -79,6 +79,12 @@ jobs:
       - name: Build item spawns
         continue-on-error: true
         run: node scripts/build-item-spawns.mjs
+      # Which containers the wiki says each item is found in, for the Item finder. Weekly (the script skips itself when the file is under a week old).
+      - name: Build item containers
+        continue-on-error: true
+        env:
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: node scripts/build-item-containers.mjs
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain data)" ]; then
