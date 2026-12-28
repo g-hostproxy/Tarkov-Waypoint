@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "id": "tap7a5",
+   "title": "Escape from Tarkov Winter Twitch Drops Are Live",
+   "source": "Game News Plus",
+   "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxNcDI0R3BlQVpURzlTb3NlUkdxY2pjSGJCaWJsOWRXUnNmUlREV0JuanVBdmJlVHlhWUh1N21kQUJKbmhlQ0NsaE84S1JFdERZQWExRnhzWVZzM0RmR2tGb203anV4UmtvRlpWTm41Z2FRRE05cnFpbDNTNDlmSkdzZFREYzk5akd2VnA4UkFfVVZzY3lDNGdjNHA1RnlmUWVXTUdzVnZiTU5YUU9Cb1pqc0c1YmtYeFE?oc=5",
+   "date": "2026-12-28"
+  },
+  {
    "id": "8289hm",
    "title": "All Escape from Tarkov Winter Twitch Drops event 2026 rewards and how to claim them",
    "source": "Yahoo Tech",
@@ -44,7 +51,7 @@
   }
  ],
  "dismissed": [],
- "updated": "2026-12-28T06:21:09.172Z",
+ "updated": "2026-12-28T17:45:42.280Z",
  "note": "News headlines about Tarkov Twitch drops; dates are the day each was published, not the drop dates. Put a wrong one's id under \"dismissed\".",
  "campaigns": [
   {
