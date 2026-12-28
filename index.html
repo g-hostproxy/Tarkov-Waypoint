@@ -3639,9 +3639,9 @@ async function loadTasks(force){
       }) });
     }
   }catch(e){ console.warn('wiki fixes skipped', e); }
-  /* "The Guiding Hand - Trails": its wiki steps are typed as status checks, which the app treats as having no map. They are really "go there and look" steps, so they are made visits: the quest then shows under "No location data" until pins are placed in the admin panel. */
+  /* "The Guiding Hand - Trails" and "- The Mark": their wiki steps are typed as status checks, which the app treats as having no map. They are really "go there and look" steps, so they are made visits: the quest then shows under "No location data" until pins are placed in the admin panel. */
   try{
-    data = Object.assign({}, data, { tasks: data.tasks.map(t => t && /^the guiding hand - trails$/i.test(t.name || '') ? Object.assign({}, t, { objectives:(t.objectives || []).map(o => o.type === 'taskStatus' ? Object.assign({}, o, { type:'visit' }) : o) }) : t) });
+    data = Object.assign({}, data, { tasks: data.tasks.map(t => t && /^the guiding hand - (trails|the mark)$/i.test(t.name || '') ? Object.assign({}, t, { objectives:(t.objectives || []).map(o => o.type === 'taskStatus' ? Object.assign({}, o, { type:'visit' }) : o) }) : t) });
   }catch(e){ console.warn('trails fix skipped', e); }
   /* Collector items the game data has not caught up with yet (the Season 2 / 1.4 change added five posters).
      Added to the Collector quest only when the quest does not already list that item, so they vanish from here by themselves once tarkov.dev has them. */
@@ -17269,6 +17269,7 @@ document.addEventListener('click', e => {
 
 const CHANGELOG = [
   { d:'2026-12-27', items:[
+      ['fix','The Guiding Hand - The Mark now shows under "No location data" so its three stash spots (Lighthouse, Reserve, Shoreline) can be pinned in the admin panel'],
       ['better','The Guiding Hand - Trails now has map pins for its three transit-area steps (Lighthouse/Shoreline, Lighthouse/Woods, Customs/Reserve)'],
       ['fix','Kappa tracker: the Collector quest now lists the five new posters it asks for (Killa fangirl, Grenade girl, Unusual leather rig, Valkyrie and Vvedenskaya)'],
     ]},
