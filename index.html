@@ -7881,6 +7881,42 @@ button.quiet.qdone:hover{border-color:var(--ok);color:var(--ok)}
     return (ph ? '<a class="exph" href="' + esc(big) + '" target="_blank" rel="noopener" title="Open this photo big on the wiki"><img src="' + esc(wide(ph.img, 520)) + '" alt="' + esc(name) + ' extraction" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>' : '') +
       (pg ? '<div class="exwiki"><a href="https://escapefromtarkov.fandom.com/wiki/' + pg + '#Extractions" target="_blank" rel="noopener">' + (ph ? 'More on the wiki' : 'See this extract on the wiki') + ' \u2197</a>' + (ph ? '<span>Photo: Escape from Tarkov Wiki</span>' : '') + '</div>' : '');
   }
+  /* ---- extracts added by hand (the admin panel's "Add extracts" tab). EXTRA_EXTRACTS is the permanent list for everyone: { map, name, faction:'pmc'|'scav'|'shared', x, z, wiki } (x, z in game metres, as on the map). Whatever is added in the panel is kept in this browser (rr_newex) until it is pasted into EXTRA_EXTRACTS. ---- */
+  const EXTRA_EXTRACTS = [
+  ];
+  const NEWEX = 'rr_newex';
+  const newExMine = () => { try{ const v = JSON.parse(localStorage.getItem(NEWEX) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } };
+  const exAll = () => EXTRA_EXTRACTS.concat(newExMine()).filter(x => x && x.map && x.name && isFinite(x.x) && isFinite(x.z));
+  function injectExtra(all){
+    exAll().forEach(x => {
+      const arr = all[x.map] = all[x.map] || [];
+      const kk = exKey(x.name), f = ['pmc', 'scav', 'shared'].includes(x.faction) ? x.faction : 'pmc';
+      if(arr.some(a => a.custom && a.cid === x.id)) return;
+      if(arr.some(a => !a.custom && exKey(a.name) === kk && a.faction === f)) return;      /* the live feed already has it: no double */
+      arr.push({ name:x.name, faction:f, p:{ x:+x.x, y:0, z:+x.z }, o:{ x:+x.x, y:0, z:+x.z }, key:x.name + '|' + f + '|' + Math.round(x.x) + '|' + Math.round(x.z), custom:true, cid:x.id || (x.map + '|' + x.name), wiki:x.wiki || '' });
+    });
+    return all;
+  }
+  { const _ne0 = normalizeExtracts; normalizeExtracts = function(raw, ...rest){ return injectExtra(_ne0(raw, ...rest)); }; }
+  window.rrInjectExtra = () => { if(S.extracts){ Object.keys(S.extracts).forEach(k => { S.extracts[k] = (S.extracts[k] || []).filter(e => !e.custom); }); injectExtra(S.extracts); } };
+  /* pop-up part for a hand-added exit: a link to its wiki page, and the wiki's picture when the link allows one */
+  function exCustomHtml(e){
+    if(!e || !e.custom || !e.wiki) return '';
+    return '<div class="exwk" data-wiki="' + esc(e.wiki) + '"><a href="' + esc(e.wiki) + '" target="_blank" rel="noopener">See this extract on the wiki \u2197</a></div>';
+  }
+  const WIKI_API = 'https://escapefromtarkov.fandom.com/api.php';
+  function fillWikiPhoto(box){
+    if(!box || box.dataset.done) return; box.dataset.done = '1';
+    const url = box.dataset.wiki || '';
+    const put = img => { if(!img) return; const a = document.createElement('a'); a.className = 'exph'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = '<img alt="" loading="lazy" referrerpolicy="no-referrer">'; const im = a.firstChild; im.src = img; im.onerror = () => a.remove(); box.insertBefore(a, box.firstChild); const sp = document.createElement('span'); sp.textContent = 'Photo: Escape from Tarkov Wiki'; sp.style.cssText = 'display:block;font-size:11px;opacity:.7'; box.appendChild(sp); };
+    if(/\.(png|jpe?g|webp|gif)(\?|$)/i.test(url)){ put(url); return; }
+    const m = /\/wiki\/([^?#]+)/.exec(url); if(!m) return;
+    const title = decodeURIComponent(m[1]), isFile = /^File:/i.test(title);
+    const q = isFile ? '?action=query&format=json&origin=*&titles=' + encodeURIComponent(title) + '&prop=imageinfo&iiprop=url&iiurlwidth=520'
+                     : '?action=query&format=json&origin=*&titles=' + encodeURIComponent(title) + '&prop=pageimages&pithumbsize=520';
+    fetch(WIKI_API + q).then(r => r.json()).then(j => { const p = Object.values((j.query && j.query.pages) || {})[0] || {}; put(isFile ? ((p.imageinfo || [])[0] || {}).thumburl : (p.thumbnail || {}).source); }).catch(() => {});
+  }
+  const _hookPop = () => { if(S.map && !S.map._exwk){ S.map._exwk = true; S.map.on('popupopen', ev => { try{ const n = ev.popup.getElement(); const b = n && n.querySelector('.exwk'); if(b) fillWikiPhoto(b); }catch(x){} }); } };
   /* keep extract names from sitting on top of each other (or on a neighbouring exit): try the other sides of the marker, and hide a true duplicate */
   let exRecs = [];
   function declutter(){
@@ -7926,10 +7962,10 @@ button.quiet.qdone:hover{border-color:var(--ok);color:var(--ok)}
     S.layer.eachLayer(l => { const ic = l instanceof L.Marker && l.options && l.options.icon; if(ic && /^ext\b/.test(ic.options.className || '')) old.push(l); });
     old.forEach(l => S.layer.removeLayer(l));
     if(!S.opts.extracts) return;
-    const showNames = on('showExtNames');
+    const showNames = on('showExtNames'); _hookPop();
     if(showNames && !S.map.getPane('extLabels')){ const p = S.map.createPane('extLabels'); p.style.zIndex = 645; p.style.pointerEvents = 'none'; }   /* above markers (600), below tooltips (650) and pop-ups (700) */
     (S.extracts[k] || []).filter(exShown).forEach(e => {
-      const pop = () => { const dt = window.rrExDetail ? window.rrExDetail(k, e) : ''; return '<div class="pop"><b>' + esc(e.name) + '</b>' + (dt ? '' : (EX_KIND[e.faction] || '')) + dt + (!dt && e.req && e.req.length ? '<div class="exreq"><span>Requires</span>' + e.req.map(r => '<em>' + esc(r) + '</em>').join('') + '</div>' : '') + exPhotoHtml(k, e.name) + '</div>'; };
+      const pop = () => { const dt = window.rrExDetail ? window.rrExDetail(k, e) : ''; return '<div class="pop"><b>' + esc(e.name) + '</b>' + (dt ? '' : (EX_KIND[e.faction] || '')) + dt + exCustomHtml(e) + (!dt && e.req && e.req.length ? '<div class="exreq"><span>Requires</span>' + e.req.map(r => '<em>' + esc(r) + '</em>').join('') + '</div>' : '') + exPhotoHtml(k, e.name) + '</div>'; };
       const mk = L.marker([e.p.z, e.p.x], { icon:L.divIcon({ className:'extx ' + e.faction, html:'<i class="dm"></i>', iconSize:[16, 16] }), zIndexOffset:-500 })
         .bindPopup(pop, { minWidth:250, maxWidth:300 }).addTo(S.layer);
       const rec = { e, mk, lb:null }; exRecs.push(rec);
@@ -17834,6 +17870,7 @@ const CHANGELOG = [
     { id:'quest', title:'Quest pin positions', els:['#qpEditBar'], none:'Quest pin tools are not available.' },
     { id:'docs', title:'Document pins', els:['#docEditBar'], none:'No documents on this map.' },
     { id:'exits', title:'Exit pins', els:['#exEditBar'], none:'No exits to edit on this map.' },
+    { id:'newex', title:'Add extracts' },
     { id:'keys', title:'Key spots', els:['#ksEditBar'], none:'' },
     { id:'lab', title:'Labs calibration', els:['#labCalBar'], none:'' },
     { id:'pick', title:'Pick coordinates', els:['#pickBtn', '#pickOut'], none:'' },
@@ -17884,6 +17921,70 @@ const CHANGELOG = [
     const sq = no.sb.querySelector('[data-n=q]'); if(sq) sq.value = q.name;
     fold(noSec, true); drawNo(); try{ noSec.el.scrollIntoView({ block:'nearest' }); }catch(x){}
   });
+
+  /* ---------- section: add extracts by hand (new exits the feed does not have yet) ---------- */
+  const nx = SECS.find(x => x.id === 'newex');
+  const NX_HINTS = [      /* names other sites list for the 1.4 / Season 2 UN (Peacekeeper) exits. NOT confirmed against the game: check each in a raid before pinning. Positions are not known. */
+    ['customs', 'UN Checkpoint'], ['interchange', 'UN Checkpoint'], ['interchange', 'UN Power Station V-Ex'], ['shoreline', 'UN Checkpoint'],
+    ['streets-of-tarkov', 'UN Expo Checkpoint'], ['streets-of-tarkov', 'UN Primorsky V-Ex'], ['woods', 'UN Roadblock North'], ['woods', 'UN Roadblock South'], ['lighthouse', 'UN Checkpoint North']
+  ];
+  nx.sb.innerHTML = '<div class="nl-sum muted">Add an exit the live data does not have yet. Fill the name, type and wiki page, press <b>Place on map</b>, then click the map where the exit is. It shows at once on this browser; use <b>Copy all</b> and send it back to make it permanent for everyone.</div>' +
+    '<div class="nx-f"><label>Map <select data-x="map"></select></label><label>Name <input type="text" data-x="name" placeholder="e.g. UN Expo Checkpoint"></label>' +
+    '<label>Type <select data-x="fac"><option value="pmc">PMC only</option><option value="scav">Scav only</option><option value="shared">PMC and Scav</option></select></label>' +
+    '<label>Wiki link <input type="url" data-x="wiki" placeholder="https://escapefromtarkov.fandom.com/wiki/... (page, File: page or image link)"></label>' +
+    '<div class="nx-r"><button type="button" class="primary" data-x="place">Place on map</button><button type="button" data-x="cancel" hidden>Cancel</button><span class="muted nx-m"></span></div></div>' +
+    '<details class="nx-h"><summary>Names to check (not confirmed)</summary><div class="muted" style="margin:4px 0">Other sites list these as new in 1.4. Tap one to fill the form.</div><div class="nx-chips">' +
+    NX_HINTS.map((h, i) => '<button type="button" data-x="hint" data-i="' + i + '">' + E(mapName(h[0])) + ': ' + E(h[1]) + '</button>').join('') + '</div></details>' +
+    '<div class="nx-l"></div><div class="nl-foot"><button type="button" data-x="copy" class="primary">Copy all</button></div>';
+  const nxF = n => nx.sb.querySelector('[data-x=' + n + ']'), nxMsg = nx.sb.querySelector('.nx-m'), nxList = nx.sb.querySelector('.nx-l');
+  let nxPlacing = false, nxClick = null;
+  (function(){ const sel = nxF('map'); (typeof MAPS !== 'undefined' ? MAPS : []).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = mapName(k); sel.appendChild(o); }); })();
+  const nxSync = () => { const sel = nxF('map'); if(S.curMap && !nxPlacing && sel.value !== S.curMap && [...sel.options].some(o => o.value === S.curMap)) sel.value = S.curMap; };
+  const nxSave = a => { try{ localStorage.setItem('rr_newex', JSON.stringify(a)); }catch(e){} };
+  const nxMine = () => { try{ const v = JSON.parse(localStorage.getItem('rr_newex') || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } };
+  const FACL = { pmc:'PMC only', scav:'Scav only', shared:'PMC and Scav' };
+  function nxRender(){
+    const mine = nxMine();
+    nxList.innerHTML = mine.length ? mine.map((x, i) => '<div class="nl-q open"><div class="nl-qh"><span class="nl-qn">' + E(x.name) + '</span></div><div class="muted" style="padding:2px 4px">' + E(mapName(x.map)) + ' \u00b7 ' + E(FACL[x.faction] || x.faction) + ' \u00b7 x ' + x.x + ', z ' + x.z + (x.wiki ? ' \u00b7 <a href="' + E(x.wiki) + '" target="_blank" rel="noopener">wiki</a>' : '') +
+      '</div><div class="nl-act"><button type="button" data-x="go" data-i="' + i + '">Show</button><button type="button" data-x="move" data-i="' + i + '">Move</button><button type="button" data-x="del" data-i="' + i + '">Remove</button></div></div>').join('') : '<div class="muted" style="padding:6px 2px">Nothing added in this browser yet.</div>';
+    nx.el.querySelector('[data-ad=count]').textContent = mine.length || '';
+  }
+  function nxRedraw(){ try{ window.rrInjectExtra && window.rrInjectExtra(); }catch(e){} try{ if(S.map) drawOverlay(); }catch(e){} nxRender(); }
+  function nxStop(){
+    nxPlacing = false; nxF('place').textContent = 'Place on map'; nxF('cancel').hidden = true;
+    if(nxClick && S.map){ S.map.off('click', nxClick); S.map.getContainer().style.cursor = ''; } nxClick = null;
+  }
+  function nxStart(onPick){
+    if(!S.map){ nxMsg.textContent = 'Open a map first.'; return; }
+    nxStop(); nxPlacing = true; nxF('place').textContent = 'Click the map...'; nxF('cancel').hidden = false; nxMsg.textContent = '';
+    S.map.getContainer().style.cursor = 'crosshair';
+    nxClick = ev => { const x = r2(ev.latlng.lng), z = r2(ev.latlng.lat); nxStop(); onPick(x, z); };
+    S.map.on('click', nxClick);
+  }
+  nx.sb.addEventListener('click', e => {
+    const b = e.target.closest('[data-x]'); if(!b) return; const a = b.dataset.x;
+    if(a === 'place'){
+      const name = nxF('name').value.trim(), map = nxF('map').value;
+      if(!name){ nxMsg.textContent = 'Type the extract name first.'; return; }
+      if(S.curMap !== map && typeof openMap === 'function'){ try{ openMap(map); }catch(x){} }
+      setTimeout(() => nxStart((x, z) => {
+        const all = nxMine(); all.push({ id:'nx' + Date.now().toString(36), map, name, faction:nxF('fac').value, x, z, wiki:nxF('wiki').value.trim() });
+        nxSave(all); nxF('name').value = ''; nxF('wiki').value = ''; nxMsg.textContent = 'Added ' + name + '.'; nxRedraw();
+      }), 350);
+    } else if(a === 'cancel'){ nxStop(); nxMsg.textContent = ''; }
+    else if(a === 'hint'){ const h = NX_HINTS[+b.dataset.i]; nxF('map').value = h[0]; nxF('name').value = h[1]; nxF('fac').value = 'pmc'; if(S.curMap !== h[0] && typeof openMap === 'function'){ try{ openMap(h[0]); }catch(x){} } }
+    else if(a === 'del'){ const all = nxMine(); all.splice(+b.dataset.i, 1); nxSave(all); nxRedraw(); }
+    else if(a === 'go'){ const x = nxMine()[+b.dataset.i]; if(!x) return; if(S.curMap !== x.map && typeof openMap === 'function'){ try{ openMap(x.map); }catch(q){} } setTimeout(() => { try{ S.opts.extracts = true; S.map.setView([x.z, x.x], Math.max(S.map.getZoom(), S.fitZoom || 0)); }catch(q){} }, 350); }
+    else if(a === 'move'){ const i = +b.dataset.i, x = nxMine()[i]; if(!x) return; if(S.curMap !== x.map && typeof openMap === 'function'){ try{ openMap(x.map); }catch(q){} } setTimeout(() => nxStart((px, pz) => { const all = nxMine(); if(all[i]){ all[i].x = px; all[i].z = pz; nxSave(all); nxMsg.textContent = 'Moved ' + all[i].name + '.'; nxRedraw(); } }), 350); }
+    else if(a === 'copy'){
+      const all = nxMine(); if(!all.length){ nxMsg.textContent = 'Nothing to copy yet.'; return; }
+      const text = all.map(x => "  { id:'" + x.id + "', map:'" + x.map + "', name:" + JSON.stringify(x.name) + ", faction:'" + x.faction + "', x:" + x.x + ', z:' + x.z + ', wiki:' + JSON.stringify(x.wiki || '') + ' },').join('\n');
+      const ex = document.getElementById('docExport'); if(!ex){ nxMsg.textContent = 'Export box not found.'; return; }
+      const ta = ex.querySelector('textarea'); ta.value = text; ex.hidden = false; ta.focus(); ta.select();
+      const t = ex.querySelector('.muted'); if(t) t.textContent = 'Copy this and send it back (or paste it between the brackets of EXTRA_EXTRACTS = [ ] in the page source) to make these extracts permanent for everyone.';
+    }
+  });
+  setInterval(nxSync, 800); nxRender();
 
   /* ---------- section: quests with no location data ---------- */
   const no = SECS[0];
@@ -18110,6 +18211,7 @@ const CHANGELOG = [
 #adminDock .ad-sb{display:none;padding:2px 10px 10px}#adminDock .ad-s.open>.ad-sb{display:block}
 #adminDock .ad-none{display:none;color:var(--mute);padding:4px 2px}#adminDock .ad-sb [hidden]+.ad-none,#adminDock .ad-sb:empty .ad-none{display:block}
 #adminDock .ad-sb button{padding:4px 10px;font-size:12.5px}
+#adminDock .nx-f{display:flex;flex-direction:column;gap:6px;margin:6px 0}#adminDock .nx-f label{display:flex;flex-direction:column;gap:2px;font-size:12px}#adminDock .nx-f input,#adminDock .nx-f select{width:100%;box-sizing:border-box}#adminDock .nx-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#adminDock .nx-chips{display:flex;flex-wrap:wrap;gap:4px}#adminDock .nx-chips button{font-size:11px;padding:3px 7px}#adminDock .nx-h{margin:6px 0}
 #adminDock #pickBtn,#adminDock #pickOut{position:static!important;display:inline-block;margin:0 6px 6px 0}
 #adminDock #rrDrop{position:static!important;max-width:none;border:0;background:none}
 #adminDock .nl-bar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:6px}#adminDock .nl-bar input[type=search]{flex:1 1 100%;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font:inherit}
