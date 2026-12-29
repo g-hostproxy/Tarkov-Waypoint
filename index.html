@@ -7720,6 +7720,8 @@ button.quiet.qdone:hover{border-color:var(--ok);color:var(--ok)}
 `;
   document.head.appendChild(st);
 
+  /* boss spawn zones the map data lists with no coordinates, so nothing was drawn for them. Keyed by map, then by the zone name in lower case without 'Zone'. Spots are approximate (read off the map) until the data has real points. */
+  const BOSS_ZONE_FIX = { 'shoreline':{ 'port':[{ x:-335.9, y:-66, z:564.1 }] } };
   /* ---- data: spawns and bosses per map (day/night factory etc. are merged like the extracts) ---- */
   S.spawns = {}; S.bosses = {};
   { const _ne = normalizeExtracts;
@@ -7731,7 +7733,11 @@ button.quiet.qdone:hover{border-color:var(--ok);color:var(--ok)}
         (m.spawns || []).forEach(p => { if(p && p.x != null && !sa.some(a => Math.abs(a.x - p.x) < 1 && Math.abs(a.z - p.z) < 1)) sa.push({ x:p.x, y:p.y || 0, z:p.z }); });
         const variant = /night/.test(m.normalizedName || '') ? 'night raid' : /-21$/.test(m.normalizedName || '') ? 'level 21+' : '';
         const ba = S.bosses[k] = S.bosses[k] || [];
-        (m.bosses || []).forEach(b => ba.push(Object.assign({}, b, { variant })));
+        (m.bosses || []).forEach(b => {
+          let pos = b.positions;
+          if(!(pos || []).length && BOSS_ZONE_FIX[k]){ const z = String(b.zone || '').toLowerCase().replace(/[^a-z]/g, ''), f = Object.keys(BOSS_ZONE_FIX[k]).find(q => z === q || z === 'zone' + q); if(f) pos = BOSS_ZONE_FIX[k][f].map(q => Object.assign({}, q)); }
+          ba.push(Object.assign({}, b, { variant, positions:pos }));
+        });
       });
       return _ne(raw);
     }; }
@@ -17320,6 +17326,7 @@ document.addEventListener('click', e => {
 const CHANGELOG = [
   { d:'2026-12-27', items:[
       ['fix','The Guiding Hand - The Mark now shows under "No location data" so its three stash spots (Lighthouse, Reserve, Shoreline) can be pinned in the admin panel'],
+      ['fix','Shoreline: Sanitar\'s pier (port) spawn now shows on the map, it was missing because the map data has no coordinates for it. The spot is approximate'],
       ['better','Season 2 UN names on the extracts: the old exits now say what the game calls them (Expo Checkpoint = UN Expo Checkpoint, Crossroads = UN Checkpoint, Emercom Checkpoint = UN Checkpoint, and so on) in their pop-up and name label'],
       ['better','The Guiding Hand - Trails now has map pins for its three transit-area steps (Lighthouse/Shoreline, Lighthouse/Woods, Customs/Reserve)'],
       ['fix','Kappa tracker: the Collector quest now lists the five new posters it asks for (Killa fangirl, Grenade girl, Unusual leather rig, Valkyrie and Vvedenskaya)'],
