@@ -37,6 +37,18 @@
    ]
   },
   {
+   "code": "BLEACH",
+   "firstSeen": "2026-12-01",
+   "lastSeen": "2027-01-01",
+   "sources": [
+    {
+     "name": "Dexerto",
+     "url": "https://dexerto.com/escape-from-tarkov/all-escape-from-tarkov-promo-codes-and-discounts-1752105",
+     "date": "2027-01-01"
+    }
+   ]
+  },
+  {
    "code": "BOATTRIP",
    "firstSeen": "2026-12-02",
    "lastSeen": "2027-01-01",
@@ -502,18 +514,6 @@
    ]
   },
   {
-   "code": "BLEACH",
-   "firstSeen": "2026-12-01",
-   "lastSeen": "2026-12-03",
-   "sources": [
-    {
-     "name": "Dexerto",
-     "url": "https://dexerto.com/escape-from-tarkov/all-escape-from-tarkov-promo-codes-and-discounts-1752105",
-     "date": "2026-12-03"
-    }
-   ]
-  },
-  {
    "code": "1YEAROFESCAPING",
    "firstSeen": "2026-11-15",
    "lastSeen": "2026-11-15",
@@ -579,6 +579,6 @@
   }
  ],
  "dismissed": [],
- "updated": "2027-01-01T00:31:06.404Z",
+ "updated": "2027-01-01T08:14:33.234Z",
  "note": "Codes are reported by players and sites, not tested. Add a code by hand under \"manual\" ({ \"code\":\"X\", \"date\":\"YYYY-MM-DD\", \"note\":\"...\" }); put a wrong one under \"dismissed\"."
 }
